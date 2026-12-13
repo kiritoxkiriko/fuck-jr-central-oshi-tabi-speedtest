@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         fuck-jr-central-oshi-tabi-speedtest
 // @namespace    https://github.com/kiritoxkiriko/fuck-jr-central-oshi-tabi-speedtest
-// @version      0.6
+// @version      0.7
 // @description  去他妈的JR东海 推し旅 活动测速
 // @author       kiritoxkiriko
 // @match        https://oshi-tabi.voistock.com/*
@@ -87,7 +87,7 @@
     };
 })();
 
-// 为语音播放器提供倍速切换，默认 2 倍。
+// 为语音播放器提供倍速切换，默认 4 倍。
 (function() {
     'use strict';
     if (!/^\/seigura\/2026december\/voice\//.test(location.pathname)) return;
@@ -97,8 +97,8 @@
         const controls = document.querySelector('#play-pause')?.parentElement;
         if (!audio || !controls) return;
 
-        const rates = [1, 1.25, 1.5, 1.75, 2];
-        let index = rates.indexOf(2);
+        const rates = [1, 1.5, 2, 3, 4, 5, 8];
+        let index = rates.indexOf(4);
         const button = document.createElement('button');
         button.type = 'button';
         button.style.cssText = 'border:0;border-radius:8px;padding:8px 12px;margin-left:8px;background:#ff8069;color:#fff;font-size:16px;cursor:pointer';
