@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         fuck-jr-central-oshi-tabi-speedtest
 // @namespace    https://github.com/kiritoxkiriko/fuck-jr-central-oshi-tabi-speedtest
-// @version      0.8
+// @version      0.9
 // @description  去他妈的JR东海 推し旅 活动测速
 // @author       kiritoxkiriko
 // @match        https://oshi-tabi.voistock.com/*
@@ -16,13 +16,18 @@
 
     if (!navigator.geolocation) return;
 
-    // 东海道新干线三岛站西侧的一段线路，沿线按 250 km/h 连续移动。
+    // 东海道新干线三岛站西侧的约 15 公里线路，沿线按 250 km/h 连续移动。
     const route = [
-        [35.127410, 138.913950], [35.126400, 138.907820],
-        [35.125580, 138.902950], [35.124570, 138.897050],
-        [35.123370, 138.889980], [35.122930, 138.885720],
-        [35.122870, 138.883090], [35.122960, 138.880380],
-        [35.123290, 138.876490], [35.123450, 138.874440]
+        [35.127410, 138.913950], [35.123320, 138.889660],
+        [35.122950, 138.886200], [35.122870, 138.883090],
+        [35.122960, 138.880380], [35.123780, 138.869870],
+        [35.126270, 138.840310], [35.126800, 138.835750],
+        [35.127140, 138.834150], [35.127790, 138.832110],
+        [35.129490, 138.828060], [35.130480, 138.826280],
+        [35.131590, 138.824680], [35.137860, 138.817000],
+        [35.139920, 138.813990], [35.141180, 138.811580],
+        [35.143020, 138.806320], [35.154990, 138.764220],
+        [35.155600, 138.760510], [35.155880, 138.757950]
     ];
     const speed = 250 / 3.6;
     const metersPerDegree = 111320;
@@ -35,7 +40,7 @@
             heading: (Math.atan2(east, north) * 180 / Math.PI + 360) % 360 };
     });
     const routeLength = segments.reduce((total, segment) => total + segment.length, 0);
-    const startedAt = Date.now();
+    let startedAt = Date.now();
     const watches = new Map();
     let nextWatchId = 1;
 
@@ -69,6 +74,8 @@
     };
 
     navigator.geolocation.watchPosition = function(success) {
+        // 新一轮监听从线路起点开始；并发监听共享同一条轨迹。
+        if (watches.size === 0) startedAt = Date.now();
         const watchId = nextWatchId++;
         const first = setTimeout(() => {
             if (watches.has(watchId)) success(createPosition());
