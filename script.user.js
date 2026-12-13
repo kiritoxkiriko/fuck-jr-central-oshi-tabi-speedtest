@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         fuck-jr-central-oshi-tabi-speedtest
 // @namespace    https://github.com/kiritoxkiriko/fuck-jr-central-oshi-tabi-speedtest
-// @version      0.7
+// @version      0.8
 // @description  去他妈的JR东海 推し旅 活动测速
 // @author       kiritoxkiriko
 // @match        https://oshi-tabi.voistock.com/*
@@ -97,21 +97,32 @@
         const controls = document.querySelector('#play-pause')?.parentElement;
         if (!audio || !controls) return;
 
-        const rates = [1, 1.5, 2, 3, 4, 5, 8];
+        const rates = [2, 4, 8, 16, 100];
         let index = rates.indexOf(4);
+        let lastTick = performance.now();
         const button = document.createElement('button');
         button.type = 'button';
         button.style.cssText = 'border:0;border-radius:8px;padding:8px 12px;margin-left:8px;background:#ff8069;color:#fff;font-size:16px;cursor:pointer';
         function applyRate() {
-            audio.playbackRate = rates[index];
-            button.textContent = `${rates[index]}×`;
+            audio.playbackRate = Math.min(rates[index], 16);
+            button.textContent = rates[index] === 100 ? '100× 跳播' : `${rates[index]}×`;
             button.setAttribute('aria-label', `播放速度 ${rates[index]} 倍，点击切换`);
+            lastTick = performance.now();
         }
         button.addEventListener('click', () => {
             index = (index + 1) % rates.length;
             applyRate();
         });
         audio.addEventListener('play', applyRate);
+        setInterval(() => {
+            const now = performance.now();
+            const elapsed = (now - lastTick) / 1000;
+            lastTick = now;
+            if (rates[index] !== 100 || audio.paused || audio.seeking || !audio.seekable.length) return;
+            const end = audio.seekable.end(audio.seekable.length - 1);
+            const target = Math.min(audio.currentTime + 84 * elapsed, end);
+            if (target > audio.currentTime) audio.currentTime = target;
+        }, 250);
         controls.appendChild(button);
         applyRate();
     }
